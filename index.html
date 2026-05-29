@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MEK HP">
+  <meta name="theme-color" content="#f2ede4">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MEK HP — Ordförståelse</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f2ede4;
+      --bg2: #ebe4d8;
+      --bg3: #e0d8c8;
+      --gold: #b8802a;
+      --gold-light: #d4a44e;
+      --gold-pale: #f5e9d0;
+      --text: #2a2318;
+      --text2: #5a4f3e;
+      --text3: #8a7d68;
+      --green: #3d7a52;
+      --green-bg: #eaf4ee;
+      --red: #8b3030;
+      --red-bg: #f8eaea;
+      --radius: 12px;
+      --shadow: 0 2px 16px rgba(42,35,24,0.09);
+      --safe-top: env(safe-area-inset-top);
+      --safe-bottom: env(safe-area-inset-bottom);
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-top: max(var(--safe-top), 0px);
+      padding-bottom: max(var(--safe-bottom), 16px);
+    }
+
+    /* ── LAYOUT ── */
+    #app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0 10px;
+      border-bottom: 1px solid var(--bg3);
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      font-family: 'EB Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+    }
+
+    .logo span {
+      color: var(--text2);
+      font-weight: 400;
+      font-size: 1rem;
+      margin-left: 6px;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text3);
+      font-weight: 500;
+    }
+
+    .stat-item strong {
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .streak-badge {
+      background: var(--gold-pale);
+      border: 1px solid var(--gold-light);
+      color: var(--gold);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-wrap {
+      margin-bottom: 20px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text3);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--bg3);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── HISTORY DOTS ── */
+    .history-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .hist-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--bg3);
+      transition: background 0.3s;
+    }
+
+    .hist-dot.correct { background: var(--green); }
+    .hist-dot.wrong { background: var(--red); }
+
+    /* ── QUESTION CARD ── */
+    .question-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 28px 24px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      border: 1px solid var(--bg3);
+      animation: fadeSlide 0.35s ease both;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-meta {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .q-sentence {
+      font-family: 'EB Garamond', serif;
+      font-size: 1.22rem;
+      line-height: 1.75;
+      color: var(--text);
+      margin-bottom: 0;
+    }
+
+    .q-blank {
+      display: inline-block;
+      min-width: 80px;
+      border-bottom: 2px solid var(--gold);
+      color: transparent;
+      user-select: none;
+      margin: 0 2px;
+    }
+
+    /* ── OPTIONS GRID ── */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 499px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-btn {
+      background: var(--bg);
+      border: 1.5px solid var(--bg3);
+      border-radius: 10px;
+      padding: 13px 16px;
+      cursor: pointer;
+      text-align: left;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      position: relative;
+      line-height: 1.4;
+    }
+
+    .option-btn:active { transform: scale(0.98); }
+
+    .option-btn:not([disabled]):hover {
+      border-color: var(--gold-light);
+      background: var(--gold-pale);
+    }
+
+    .option-letter {
+      font-weight: 700;
+      color: var(--text3);
+      min-width: 18px;
+      font-size: 0.78rem;
+      margin-top: 1px;
+    }
+
+    .option-btn.correct-choice {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .option-btn.correct-choice .option-letter { color: var(--green); }
+
+    .option-btn.wrong-choice {
+      border-color: var(--red);
+      background: var(--red-bg);
+    }
+
+    .option-btn.wrong-choice .option-letter { color: var(--red); }
+
+    .option-btn.dimmed {
+      opacity: 0.45;
+    }
+
+    .option-btn[disabled] { cursor: default; }
+
+    /* ── FEEDBACK ── */
+    .feedback-box {
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-top: 14px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      animation: fadeSlide 0.3s ease both;
+      border: 1px solid transparent;
+    }
+
+    .feedback-box.correct-fb {
+      background: var(--green-bg);
+      border-color: #b4d9bf;
+      color: #2a5438;
+    }
+
+    .feedback-box.wrong-fb {
+      background: var(--red-bg);
+      border-color: #d4a0a0;
+      color: #6b2020;
+    }
+
+    .feedback-header {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .next-btn {
+      display: block;
+      width: 100%;
+      margin-top: 18px;
+      background: var(--gold);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .next-btn:hover { background: #a06f22; }
+    .next-btn:active { transform: scale(0.98); }
+
+    /* ── RESULT SCREEN ── */
+    #result-screen {
+      display: none;
+      animation: fadeSlide 0.4s ease both;
+      padding-bottom: 40px;
+    }
+
+    .result-card {
+      background: white;
+      border-radius: 18px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--bg3);
+      margin-bottom: 20px;
+    }
+
+    .result-score {
+      font-family: 'EB Garamond', serif;
+      font-size: 5rem;
+      font-weight: 600;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .result-of {
+      font-size: 1rem;
+      color: var(--text3);
+      margin-top: 4px;
+      margin-bottom: 20px;
+    }
+
+    .result-percent {
+      display: inline-block;
+      background: var(--gold-pale);
+      border: 1px solid var(--gold-light);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-radius: 30px;
+      padding: 6px 22px;
+      margin-bottom: 22px;
+    }
+
+    .result-grade {
+      font-family: 'EB Garamond', serif;
+      font-size: 1.5rem;
+      color: var(--text);
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+
+    .result-desc {
+      font-size: 0.88rem;
+      color: var(--text2);
+      line-height: 1.6;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .result-history {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin: 22px 0 0;
+    }
+
+    .restart-btn {
+      display: block;
+      width: 100%;
+      background: var(--gold);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 17px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: background 0.15s;
+    }
+
+    .restart-btn:hover { background: #a06f22; }
+
+    /* ── START SCREEN ── */
+    #start-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 70dvh;
+      text-align: center;
+      animation: fadeSlide 0.4s ease both;
+    }
+
+    .start-title {
+      font-family: 'EB Garamond', serif;
+      font-size: 2.8rem;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .start-sub {
+      color: var(--text3);
+      font-size: 0.9rem;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .start-info {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .info-chip {
+      background: white;
+      border: 1px solid var(--bg3);
+      border-radius: 30px;
+      padding: 8px 18px;
+      font-size: 0.82rem;
+      color: var(--text2);
+      font-weight: 500;
+    }
+
+    .start-btn {
+      background: var(--gold);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 18px 48px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      box-shadow: 0 4px 20px rgba(184,128,42,0.3);
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+    }
+
+    .start-btn:hover { background: #a06f22; box-shadow: 0 4px 24px rgba(184,128,42,0.4); }
+    .start-btn:active { transform: scale(0.97); }
+
+    .deco-line {
+      width: 60px;
+      height: 2px;
+      background: var(--gold);
+      margin: 20px auto;
+      opacity: 0.4;
+    }
+
+    #quiz-screen { display: none; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- START -->
+  <div id="start-screen">
+    <div class="logo" style="font-size:1.1rem;margin-bottom:4px;">MEK HP</div>
+    <div class="deco-line"></div>
+    <div class="start-title">Ordförståelse</div>
+    <div class="start-sub">Meningskomplettering på högskoleprovsnivå.<br>Välj det ord som passar bäst i kontexten.</div>
+    <div class="start-info">
+      <div class="info-chip">50 frågor</div>
+      <div class="info-chip">Slumpmässig ordning</div>
+      <div class="info-chip">Detaljerad feedback</div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">Starta quiz</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen">
+    <header>
+      <div class="logo">MEK <span>HP</span></div>
+      <div class="stats-row">
+        <div class="stat-item"><strong id="score-display">0</strong> rätt</div>
+        <div id="streak-badge" class="streak-badge" style="display:none">🔥 <span id="streak-num">0</span></div>
+      </div>
+    </header>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="q-counter">Fråga 1 av 50</span>
+        <span id="pct-display">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="history-row" id="history-row"></div>
+
+    <div class="question-card" id="question-card">
+      <div class="q-meta" id="q-meta">FRÅGA 1</div>
+      <p class="q-sentence" id="q-sentence"></p>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+
+    <div id="feedback-area"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen">
+    <header>
+      <div class="logo">MEK <span>HP</span></div>
+    </header>
+    <div class="result-card">
+      <div class="q-meta" style="margin-bottom:16px">RESULTAT</div>
+      <div class="result-score" id="r-score">0</div>
+      <div class="result-of" id="r-of">av 50 rätt</div>
+      <div class="result-percent" id="r-pct">0%</div>
+      <div class="result-grade" id="r-grade"></div>
+      <div class="result-desc" id="r-desc"></div>
+      <div class="result-history" id="r-history"></div>
+    </div>
+    <button class="restart-btn" onclick="restartQuiz()">Kör om med ny ordning</button>
+  </div>
+
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {
+    sentence: "Utredningens slutsatser var så ___ att de lämnade inget utrymme för alternativa tolkningar.",
+    blank: "uttömmande",
+    options: ["uttömmande", "extensiva", "noggranna", "detaljerade"],
+    correct: 0,
+    explanation: "<strong>Uttömmande</strong> betyder att något behandlar ämnet fullständigt och lämnar ingenting obehandlat — perfekt för kontexten 'lämnade inget utrymme'. <em>Extensiva</em> betecknar bara stor omfattning. <em>Noggranna</em> syftar på omsorgsfullhet, inte fullständighet. <em>Detaljerade</em> handlar om detaljeringsgrad, inte om att täcka alla möjliga tolkningar."
+  },
+  {
+    sentence: "Domarens resonemang var ___ och byggde på felaktiga premisser som ledde till orättfärdiga slutledningar.",
+    blank: "sofistisk",
+    options: ["sofistisk", "spekulativ", "dogmatisk", "godtycklig"],
+    correct: 0,
+    explanation: "<strong>Sofistisk</strong> avser argumentation som är ytligt övertygande men logiskt felaktig — med avsikt att vilseleda. <em>Spekulativ</em> antyder osäkerhet utan att peka på avsiktlig vilseledning. <em>Dogmatisk</em> innebär stelbent övertygelse, inte nödvändigtvis felaktiga premisser. <em>Godtycklig</em> saknar koppling till felaktiga premisser."
+  },
+  {
+    sentence: "Patientens tillstånd krävde omedelbar ___ vård, då botemedel inte längre var realistiskt.",
+    blank: "palliativ",
+    options: ["palliativ", "preventiv", "rehabiliterande", "kurativ"],
+    correct: 0,
+    explanation: "<strong>Palliativ</strong> vård syftar till att lindra symtom och öka livskvalitet när botande behandling inte är möjlig — direkt speglat av 'botemedel inte längre var realistiskt'. <em>Preventiv</em> vård förebygger sjukdom. <em>Rehabiliterande</em> syftar på återhämtning. <em>Kurativ</em> är antonymen — den vård som syftar till att bota."
+  },
+  {
+    sentence: "Resultatet var ___ — ingen hade förväntat sig att den enklare metoden skulle ge bättre utfall.",
+    blank: "kontraintuitiv",
+    options: ["kontraintuitiv", "paradoxal", "anmärkningsvärd", "oväntad"],
+    correct: 0,
+    explanation: "<strong>Kontraintuitiv</strong> pekar specifikt på att resultatet strider mot vad intuitionen och förväntningarna säger — precis som 'ingen hade förväntat sig'. <em>Paradoxal</em> innebär en skenbar motsägelse i sig självt. <em>Anmärkningsvärd</em> är alltför neutral. <em>Oväntad</em> saknar den specifika dimensionen av att gå emot intuition."
+  },
+  {
+    sentence: "Företagets ekonomiska situation var ___ efter att likviditeten sinat och kreditgivarna krävde omedelbar återbetalning.",
+    blank: "prekär",
+    options: ["prekär", "instabil", "ohållbar", "kritisk"],
+    correct: 0,
+    explanation: "<strong>Prekär</strong> beskriver en situation som är osäker, skör och med stor risk för kollaps — med en formell ton som passar ekonomisk diskurs. <em>Instabil</em> är mer generell och neutral. <em>Ohållbar</em> antyder att situationen inte kan fortgå, men saknar känslan av omedelbar fara. <em>Kritisk</em> är vanligare och mer klischéartat i sammanhanget."
+  },
+  {
+    sentence: "Forskarens hypotes visade sig vara ___ med de data som faktiskt samlades in under studien.",
+    blank: "oförenlig",
+    options: ["oförenlig", "kontrasterande", "motstridig", "avvikande"],
+    correct: 0,
+    explanation: "<strong>Oförenlig</strong> är en akademisk term som uttrycker att två saker logiskt sett inte kan samexistera — idealisk för att beskriva att en hypotes inte stämmer med data. <em>Kontrasterande</em> antyder bara skillnad. <em>Motstridig</em> är mer vardaglig. <em>Avvikande</em> antyder en gradskillnad snarare än fullständig oförenlighet."
+  },
+  {
+    sentence: "Statssekreteraren beskrev beslutet som ___ för landets framtida konkurrenskraft.",
+    blank: "imperativt",
+    options: ["imperativt", "nödvändigt", "angeläget", "avgörande"],
+    correct: 0,
+    explanation: "<strong>Imperativt</strong> signalerar absolut nödvändighet på ett formellt, närmast befallande sätt — passande för politisk retorik om kritiska beslut. <em>Nödvändigt</em> är korrekt men vardagligare. <em>Angeläget</em> fokuserar på brådska snarare än absolut nödvändighet. <em>Avgörande</em> handlar om vikt, inte om att något måste göras."
+  },
+  {
+    sentence: "De ekonomiska systemen är djupt ___ och en kris i ett land sprids omedelbart till dess handelspartners.",
+    blank: "interdependenta",
+    options: ["interdependenta", "sammankopplade", "integrerade", "beroende"],
+    correct: 0,
+    explanation: "<strong>Interdependenta</strong> är den akademiska termen för ömsesidigt beroende — inte bara att A påverkar B, utan att båda är ömsesidigt beroende av varandra. <em>Sammankopplade</em> är mer tekniskt och neutralt. <em>Integrerade</em> syftar på att de smälts samman till en enhet. <em>Beroende</em> är ensidigt — det fångar inte ömsesidigheten."
+  },
+  {
+    sentence: "Bevisningen mot den tilltalade var ___ och lämnade domstolen med få alternativ.",
+    blank: "graverande",
+    options: ["graverande", "belastande", "avgörande", "övertygande"],
+    correct: 0,
+    explanation: "<strong>Graverande</strong> är en juridisk term för bevisning som tynger och belastar den misstänkte allvarligt — med stark formell konnotation. <em>Belastande</em> är besläktat men mer generellt. <em>Avgörande</em> handlar om bevisets roll, inte dess tyngd mot den åtalade. <em>Övertygande</em> fokuserar på beviskraft utan den juridiska klangen."
+  },
+  {
+    sentence: "Myndighetens hantering av ärendet var ___, då man försummat att följa gällande säkerhetsföreskrifter.",
+    blank: "negligent",
+    options: ["negligent", "inkompetent", "slarvig", "ansvarslös"],
+    correct: 0,
+    explanation: "<strong>Negligent</strong> är ett formellt, ofta juridiskt begrepp som betecknar culpös försummelse — att man borde ha agerat men inte gjorde det. <em>Inkompetent</em> handlar om avsaknad av förmåga. <em>Slarvig</em> är informellt och pekar på bristande noggrannhet. <em>Ansvarslös</em> är moralisk snarare än juridisk och täcker inte den specifika nyansen av försummelse."
+  },
+  {
+    sentence: "Reformerna fick ___ konsekvenser för hela välfärdsystemets struktur och finansiering.",
+    blank: "vittgående",
+    options: ["vittgående", "genomgripande", "omfattande", "långtgående"],
+    correct: 0,
+    explanation: "<strong>Vittgående</strong> antyder konsekvenser som sträcker sig vitt och brett — som en reform vars effekter når långt utanför den omedelbara tillämpningen. <em>Genomgripande</em> betonar djupet snarare än bredden. <em>Omfattande</em> är kvantitativt och neutralt. <em>Långtgående</em> fokuserar på framtida räckvidd, inte på bredd."
+  },
+  {
+    sentence: "Det är ___ att bolaget inte informerat styrelsen om de finansiella riskerna i tid.",
+    blank: "oskäligt",
+    options: ["oskäligt", "orimligt", "anmärkningsvärt", "förkastligt"],
+    correct: 0,
+    explanation: "<strong>Oskäligt</strong> är ett juridiskt och formellt ord som betecknar att något strider mot skälighet — ett rättsligt mått på vad som är acceptabelt. <em>Orimligt</em> är mer vardagligt och pekar på avvikelse från förnuft. <em>Anmärkningsvärt</em> är neutralt och saknar kritisk laddning. <em>Förkastligt</em> är moraliskt fördömande snarare än rättsligt."
+  },
+  {
+    sentence: "Rapporten påvisade att bolagets tillgångar var ___ och att det saknades medel att betala kortfristiga skulder.",
+    blank: "illikvida",
+    options: ["illikvida", "insolventa", "överdrivna", "uppblåsta"],
+    correct: 0,
+    explanation: "<strong>Illikvida</strong> avser specifikt avsaknad av likvida medel — tillgångarna finns men kan inte snabbt omvandlas till kontanter för att betala skulder. <em>Insolventa</em> är en mer allvarlig term som innebär att skulderna överstiger tillgångarna totalt. <em>Överdrivna</em> och <em>uppblåsta</em> syftar på värdering, inte likviditet."
+  },
+  {
+    sentence: "Statsvetarens analys var ___ och höll en konsekvent logisk struktur utan interna motsägelser.",
+    blank: "stringent",
+    options: ["stringent", "rigorös", "metodisk", "systematisk"],
+    correct: 0,
+    explanation: "<strong>Stringent</strong> betonar logisk stränghet och avsaknad av logiska luckor — precis vad 'konsekvent logisk struktur utan interna motsägelser' beskriver. <em>Rigorös</em> handlar om noggrannhet och stränghet i metod. <em>Metodisk</em> syftar på ordning och systematik. <em>Systematisk</em> betonar ordning snarare än logisk stringens."
+  },
+  {
+    sentence: "Rättssystemets ___ struktur gör det svårt att snabbt implementera reformer.",
+    blank: "konservativa",
+    options: ["konservativa", "hierarkiska", "byråkratiska", "rigida"],
+    correct: 3,
+    explanation: "<strong>Rigida</strong> är rätt svar här — det syftar på oböjlighet och motstånd mot förändring, vilket direkt kopplas till svårigheten att implementera reformer snabbt. <em>Hierarkiska</em> beskriver maktstruktur. <em>Byråkratiska</em> handlar om administrativ process. <em>Konservativa</em> är en politisk konnotation som inte lämpar sig tekniskt om ett rättssystem."
+  },
+  {
+    sentence: "Hennes ___ inför domstolsförhöret yttrade sig i sömnlöshet och koncentrationssvårigheter.",
+    blank: "apprehension",
+    options: ["apprehension", "ångest", "nervositet", "oro"],
+    correct: 0,
+    explanation: "<strong>Apprehension</strong> är ett formellt lånord som betecknar förutseende rädsla och beklämning — starkare och mer formellt än de övriga alternativen. <em>Ångest</em> är mer kliniskt. <em>Nervositet</em> är vardag och något ytligare. <em>Oro</em> är den mest generella och minst nyanserade termen."
+  },
+  {
+    sentence: "Studiens kunskapsbidrag var ___ — den lade grunden för hela det efterföljande forskningsfältet.",
+    blank: "illustrativt",
+    options: ["illustrativt", "grundläggande", "paradigmskiftande", "väsentligt"],
+    correct: 1,
+    explanation: "<strong>Grundläggande</strong> är rätt svar — det betyder att den lade en bas som andra byggde vidare på, precis som 'lade grunden' antyder. <em>Illustrativt</em> betyder bara att något tjänar som ett exempel. <em>Paradigmskiftande</em> är starkare — det innebär ett totalt skifte i tänkandet, vilket inte nödvändigtvis stämmer. <em>Väsentligt</em> är för vagt."
+  },
+  {
+    sentence: "Utredningen visade att kontrollsystemet var ___ och missade upprepade regelöverträdelser.",
+    blank: "bristfälligt",
+    options: ["bristfälligt", "ineffektivt", "otillräckligt", "svagt"],
+    correct: 0,
+    explanation: "<strong>Bristfälligt</strong> innebär att något lider av fundamentala brister — det är ett formellt ord som pekar på systematiska fel, perfekt för kontexten 'missade upprepade regelöverträdelser'. <em>Ineffektivt</em> handlar om att inte nå mål. <em>Otillräckligt</em> syftar på resursbrist. <em>Svagt</em> är alltför vagt och informellt."
+  },
+  {
+    sentence: "De epistemiska grunderna för teorin ifrågasattes allvarligt av en ny generation forskare.",
+    blank: "epistemiska",
+    options: ["epistemiska", "teoretiska", "vetenskapliga", "metodologiska"],
+    correct: 0,
+    explanation: "<strong>Epistemiska</strong> syftar specifikt på kunskapsteoretiska grunder — hur vi vet det vi vet, och vad som rättfärdigar kunskap. <em>Teoretiska</em> är bredare och handlar om modeller. <em>Vetenskapliga</em> är mer generellt. <em>Metodologiska</em> handlar om tillvägagångssätt, inte om kunskapens natur."
+  },
+  {
+    sentence: "Korruptionens ___ bevis framkom tydligt under den parlamentariska utredningen.",
+    blank: "manifesta",
+    options: ["manifesta", "uppenbara", "obestridliga", "flagranta"],
+    correct: 0,
+    explanation: "<strong>Manifesta</strong> är ett akademiskt och formellt ord som antyder att något framträder tydligt och omissikänneligen — det har en intellektuell dignitet som de andra saknar. <em>Uppenbara</em> är mer vardagligt. <em>Obestridliga</em> fokuserar på motargumentets omöjlighet. <em>Flagranta</em> lägger till en moralisk fördömande ton."
+  },
+  {
+    sentence: "Lösningarna på de globala klimatproblemen kräver ___ insatser från alla sektorer simultaneously.",
+    blank: "konvergenta",
+    options: ["konvergenta", "koordinerade", "samordnade", "parallella"],
+    correct: 0,
+    explanation: "<strong>Konvergenta</strong> insatser rör sig mot ett gemensamt mål — de inte bara samordnas, de riktas mot en och samma punkt. <em>Koordinerade</em> och <em>samordnade</em> är synonymer som handlar om att undvika konflikter men inte om att samlas mot ett mål. <em>Parallella</em> antyder att de sker samtidigt utan nödvändigtvis sträva mot samma mål."
+  },
+  {
+    sentence: "Domstolen ansåg att anklagelserna var ___ och hade inte tillräcklig substans för att motivera rättegång.",
+    blank: "oskäliga",
+    options: ["oskäliga", "grundlösa", "hänsynslösa", "orimliga"],
+    correct: 1,
+    explanation: "<strong>Grundlösa</strong> är rätt svar — det betyder att anklagelserna saknade faktisk grund, perfekt för 'inte tillräcklig substans'. <em>Oskäliga</em> handlar om rimlighet eller skälighet, inte om substans. <em>Hänsynslösa</em> är ett moraliskt omdöme. <em>Orimliga</em> är mer vardagligt och vagt."
+  },
+  {
+    sentence: "Filosofens argument var ___ och vilade på antaganden som han själv aldrig utmanade.",
+    blank: "dogmatiska",
+    options: ["dogmatiska", "kategoriska", "subjektiva", "ensidiga"],
+    correct: 0,
+    explanation: "<strong>Dogmatiska</strong> argument bygger på principer som tas för givna utan kritisk prövning — exakt vad 'antaganden som han aldrig utmanade' beskriver. <em>Kategoriska</em> innebär absoluta påståenden. <em>Subjektiva</em> antyder personlig vinkling. <em>Ensidiga</em> pekar på brist på perspektiv men inte på okritiskt antagande."
+  },
+  {
+    sentence: "Hans tolkning av avtalet var ___ snäv och uteslöt syften som parterna uppenbarligen avsett.",
+    blank: "oskäligt",
+    options: ["oskäligt", "onödigt", "extremt", "otillbörligt"],
+    correct: 0,
+    explanation: "<strong>Oskäligt</strong> snäv är en juridisk kollokation som antyder att snävheten strider mot skälighetsprincipen — ett starkt formellt uttryck. <em>Onödigt</em> är neutral och saknar den juridiska nyansen. <em>Extremt</em> är informellt. <em>Otillbörligt</em> har en moralisk ton men passar inte lika bra som adverb till 'snäv'."
+  },
+  {
+    sentence: "Kommittén beslutade att genomföra en ___ granskning av hela organisationens ekonomi.",
+    blank: "uttömmande",
+    options: ["uttömmande", "grundlig", "heltäckande", "djupgående"],
+    correct: 0,
+    explanation: "<strong>Uttömmande</strong> antyder att inget lämnas ogranskat — fullständig täckning utan luckor. <em>Grundlig</em> betonar djup. <em>Heltäckande</strong> är nära men mer kvantitativt. <em>Djupgående</em> fokuserar på djup snarare än bredd och fullständighet."
+  },
+  {
+    sentence: "Politikens ___ effekter märks inte förrän efter decennier, men dess grundläggning är avgörande.",
+    blank: "vittgående",
+    options: ["vittgående", "strukturella", "kumulativa", "indirekta"],
+    correct: 0,
+    explanation: "<strong>Vittgående</strong> effekter når långt och brett i tid och rum — direkt kopplat till 'märks inte förrän efter decennier'. <em>Strukturella</em> handlar om systemets uppbyggnad. <em>Kumulativa</em> betonar anhopning. <em>Indirekta</em> pekar på kausalt avstånd, inte tidsmässig räckvidd."
+  },
+  {
+    sentence: "Underlåtenheten att agera betraktades av domstolen som ___ under de rådande omständigheterna.",
+    blank: "negligent",
+    options: ["negligent", "culpös", "straffbart", "otillbörligt"],
+    correct: 0,
+    explanation: "<strong>Negligent</strong> är den exakta juridiska termen för culpös försummelse — oaktsamhet som understiger den standard en ansvarsfull person borde hålla. <em>Culpös</em> är nära besläktat men mer latin och används sällan ensamt på svenska. <em>Straffbart</em> handlar om legalt ansvar generellt. <em>Otillbörligt</em> fokuserar på moralisk oacceptabilitet."
+  },
+  {
+    sentence: "Rapporten lyfte fram ___ brister i infrastrukturen som riskerade att äventyra hela trafiksystemet.",
+    blank: "graverande",
+    options: ["graverande", "allvarliga", "kritiska", "förödande"],
+    correct: 0,
+    explanation: "<strong>Graverande</strong> brister är sådana som tynger situationen och pekar på skuld eller allvarlig systemdefekt — ett formellt ord med juridisk konnotation. <em>Allvarliga</em> är korrekt men banalt. <em>Kritiska</em> är neutralt och tekniskt. <em>Förödande</em> är emotionellt starkt men mindre formellt."
+  },
+  {
+    sentence: "Forskarens slutsats var ___ — den byggde på obevisade antaganden klädda i akademisk terminologi.",
+    blank: "sofistisk",
+    options: ["sofistisk", "spekulativ", "ogrundad", "vilseledande"],
+    correct: 0,
+    explanation: "<strong>Sofistisk</strong> pekar specifikt på argumentation som är formellt snygg men fundamentalt ihålig — retorisk skicklighet utan logisk hållbarhet. <em>Spekulativ</em> antyder osäkerhet. <em>Ogrundad</em> är mer rakt på sak. <em>Vilseledande</em> är ett moralistiskt omdöme utan att säga något om argumentationens form."
+  },
+  {
+    sentence: "Det var ___ för projektets framgång att alla intressenter var informerade i förväg.",
+    blank: "imperativt",
+    options: ["imperativt", "avgörande", "väsentligt", "nödvändigt"],
+    correct: 0,
+    explanation: "<strong>Imperativt</strong> innebär ett absolut krav — närmast ett befallande nödvändigt. Det ligger på en formell och stark nivå som 'avgörande' och 'väsentligt' inte når. <em>Avgörande</em> handlar om utfall. <em>Väsentligt</em> är lite svagare. <em>Nödvändigt</em> är korrekt men saknar den formella befallande tonen."
+  },
+  {
+    sentence: "Det ekonomiska sambandet mellan länderna är så ___ att ränteförändringar i ett land direkt påverkar det andra.",
+    blank: "interdependent",
+    options: ["interdependent", "ömsesidigt", "sammankopplat", "komplementärt"],
+    correct: 0,
+    explanation: "<strong>Interdependent</strong> är en akademisk term för ömsesidigt beroende på systemnivå — det fångar att påverkan går åt båda håll strukturellt. <em>Ömsesidigt</em> är en adjektivbeskrivning som kräver ett substantiv. <em>Sammankopplat</em> är tekniskt och mekanistiskt. <em>Komplementärt</em> innebär att de kompletterar varandra, inte att de är beroende av varandra."
+  },
+  {
+    sentence: "Utfallet var ___ — teorin förutsade en ökning men verkligheten visade en minskning.",
+    blank: "kontraintutivt",
+    options: ["kontraintutivt", "paradoxalt", "förvånande", "anomalt"],
+    correct: 0,
+    explanation: "<strong>Kontraintutivt</strong> avser att resultatet går emot vad intuition och förväntning säger — teorin förutsåg, vilket är precis en form av intuitiv förväntning. <em>Paradoxalt</em> antyder intern logisk motsägelse. <em>Förvånande</em> är emotionellt och subjektivt. <em>Anomalt</em> är statistiskt och fokuserar på avvikelse från norm."
+  },
+  {
+    sentence: "Den ___ situationen på bostadsmarknaden riskerade att fördjupas ytterligare under vintern.",
+    blank: "prekära",
+    options: ["prekära", "ansträngda", "volatila", "ohållbara"],
+    correct: 0,
+    explanation: "<strong>Prekär</strong> markerar en situation som är skör, osäker och kan kollapsa — med en formell akademisk register. <em>Ansträngd</em> antyder press men inte omedelbar krisrisk. <em>Volatil</em> fokuserar på oförutsägbarhet. <em>Ohållbar</em> indikerar att situationen inte kan fortgå men saknar känslan av skörhet."
+  },
+  {
+    sentence: "Forskarens slutledning var logiskt ___ och gick att följa steg för steg utan att tappa tråden.",
+    blank: "stringent",
+    options: ["stringent", "transparent", "sammanhängande", "konsekvent"],
+    correct: 0,
+    explanation: "<strong>Stringent</strong> betecknar logisk stränghet — att slutledningen håller ihop utan logiska luckor. <em>Transparent</em> handlar om öppenhet. <em>Sammanhängande</em> är närmast men fokuserar på koherens snarare än logisk rigorösitet. <em>Konsekvent</em> handlar om att följa en linje utan att byta mening."
+  },
+  {
+    sentence: "Hennes brev avslöjade en djup ___ för det förestående mötet med den ovänliga styrelsen.",
+    blank: "apprehension",
+    options: ["apprehension", "fruktan", "betänklighet", "ambivalens"],
+    correct: 0,
+    explanation: "<strong>Apprehension</strong> är ett formellt lånord för en förväntansbaserad ångest — man oroar sig för vad som ska komma. <em>Fruktan</em> är starkare och mer intensivt. <em>Betänklighet</em> handlar om reservation och tvivel. <em>Ambivalens</em> antyder motstridiga känslor, inte enhetlig oro."
+  },
+  {
+    sentence: "Rapporten var ett ___ exempel på hur komplexa hälsofrågor kan kommuniceras till en bredare publik.",
+    blank: "illustrativt",
+    options: ["illustrativt", "pedagogiskt", "exemplariskt", "vägledande"],
+    correct: 0,
+    explanation: "<strong>Illustrativt</strong> exempel är ett som konkret visar eller åskådliggör — det är just 'exempel' som gör att 'illustrativt' passar perfekt, då det förstärker exemplets funktion. <em>Pedagogiskt</em> fokuserar på didaktisk kvalitet. <em>Exemplariskt</em> handlar om föredömlig kvalitet. <em>Vägledande</em> handlar om att ge riktning."
+  },
+  {
+    sentence: "Bolagets redovisning visade sig vara ___ och undanhöll information om väsentliga förluster.",
+    blank: "bristfällig",
+    options: ["bristfällig", "felaktig", "missvisande", "manipulerad"],
+    correct: 0,
+    explanation: "<strong>Bristfällig</strong> redovisning har luckor och fel — den håller inte måttet. Det är formellt och juridiskt laddat utan att nödvändigtvis antyda uppsåt. <em>Felaktig</em> antyder faktafel. <em>Missvisande</em> pekar på vilseledning. <em>Manipulerad</em> kräver bevisad avsikt — alltför starkt om man bara vet att information undanhölls."
+  },
+  {
+    sentence: "Nationernas ekonomier är ___ — ett handelskrig drabbar exportörer och importörer på båda sidor.",
+    blank: "interdependenta",
+    options: ["interdependenta", "integrerade", "beroende", "länkade"],
+    correct: 0,
+    explanation: "<strong>Interdependenta</strong> betonar det ömsesidiga beroendet — båda sidor skadas, vilket precis illustrerar interdependens. <em>Integrerade</em> antyder sammansmältning. <em>Beroende</em> är ensidigt. <em>Länkade</em> är för tekniskt och pekar på koppling utan att säga något om beroendeförhållandet."
+  },
+  {
+    sentence: "Den ___ bevisningen mot politikern ledde till hans avgång utan att domstol ens behövde inkopplas.",
+    blank: "graverande",
+    options: ["graverande", "kriminellt", "fällande", "övertygande"],
+    correct: 0,
+    explanation: "<strong>Graverande</strong> bevisning är sådan som tynger den misstänkte — bevis som pekar kraftfullt mot skuld. Det är en juridisk term med stark formell klang. <em>Kriminellt</em> är ett adverb som inte passar. <em>Fällande</em> antyder att det redan kommit till en dom. <em>Övertygande</em> är svagare och saknar den juridiska tyngden."
+  },
+  {
+    sentence: "Det ___ samhället kräver att medborgarna kan hantera stora mängder information kritiskt.",
+    blank: "epistemiska",
+    options: ["epistemiska", "komplexa", "digitala", "postmoderna"],
+    correct: 0,
+    explanation: "<strong>Epistemiska</strong> samhällen — eller epistemiska krav — handlar om kunskapsteoretiska utmaningar: hur vi vet vad vi vet och hur vi bedömer sanning. <em>Komplexa</em> är alltför generellt. <em>Digitala</em> syftar på teknologin. <em>Postmoderna</em> är ett filosofiskt och kulturellt begrepp som inte direkt pekar på informationshantering."
+  },
+  {
+    sentence: "Myndighetens passivitet inför de ___ felen i livsmedelskontrollen är oacceptabel.",
+    blank: "manifesta",
+    options: ["manifesta", "uppenbara", "kända", "flagranta"],
+    correct: 0,
+    explanation: "<strong>Manifesta</strong> fel är sådana som tydligt framträder och är omöjliga att förbise — en formell term som ger texten akademisk tyngd. <em>Uppenbara</em> är mer vardagligt. <em>Kända</em> handlar om awareness, inte om felets synlighet. <em>Flagranta</em> har en mer skandaliserad klang och är mer emotionellt laddat."
+  },
+  {
+    sentence: "Utskottets arbete resulterade i en ___ rapport som täckte alla aspekter av problemet.",
+    blank: "uttömmande",
+    options: ["uttömmande", "välskriven", "fördjupande", "genomarbetad"],
+    correct: 0,
+    explanation: "<strong>Uttömmande</strong> rapport täcker allt — ingen aspekt lämnas obehandlad. Direkt kopplat till 'täckte alla aspekter'. <em>Välskriven</em> handlar om stil. <em>Fördjupande</em> betonar djup i ett specifikt ämne. <em>Genomarbetad</em> pekar på omsorgsfullhet, inte fullständighet."
+  },
+  {
+    sentence: "Den ___ effekten av kronisk smärta är välkänd inom medicinen — den hjälper inte att bota, men lindrar.",
+    blank: "palliativa",
+    options: ["palliativa", "analgetiska", "sedativa", "terapeutiska"],
+    correct: 0,
+    explanation: "<strong>Palliativa</strong> effekter lindrar utan att bota — det är exakt vad 'hjälper inte att bota, men lindrar' beskriver. <em>Analgetiska</em> effekter är smärtlindrande, men mer specifikt. <em>Sedativa</em> effekter handlar om sedering. <em>Terapeutiska</em> är bredare och kan inkludera botande behandling."
+  },
+  {
+    sentence: "Riksrevisionens granskning visade att budgetprognosen var ___ och underskattade kostnaderna med en miljard.",
+    blank: "bristfällig",
+    options: ["bristfällig", "felaktig", "pessimistisk", "orealistisk"],
+    correct: 0,
+    explanation: "<strong>Bristfällig</strong> prognos håller inte det kvalitetsmått som krävs — ett formellt omdöme om systematiska brister. <em>Felaktig</em> är faktapåstående. <em>Pessimistisk</em> antyder att man underskattat positivt utfall — här handlar det om underskattade kostnader, inte pessimism. <em>Orealistisk</em> är mer generellt."
+  },
+  {
+    sentence: "Företagets långsiktiga strategi och de kortsiktiga investerarnas krav var fundamentalt ___.",
+    blank: "oförenliga",
+    options: ["oförenliga", "motstridiga", "divergerande", "konflikterande"],
+    correct: 0,
+    explanation: "<strong>Oförenliga</strong> är den starkaste och mest formella termen — den antyder att de logiskt sett inte kan existera samtidigt utan att en av dem måste ge vika. <em>Motstridiga</em> är lite svagare. <em>Divergerande</em> antyder att de rör sig åt olika håll. <em>Konflikterande</em> är mer vardagligt."
+  },
+  {
+    sentence: "Det är ___ att politiken korrigeras omedelbart, annars riskerar situationen att eskalera.",
+    blank: "imperativt",
+    options: ["imperativt", "brådskande", "önskvärt", "nödvändigt"],
+    correct: 0,
+    explanation: "<strong>Imperativt</strong> signalerar ett absolut, kategoriskt krav — det starkaste av alla alternativen och det enda som speglar 'annars riskerar situationen att eskalera'. <em>Brådskande</em> fokuserar på tid. <em>Önskvärt</em> är alltför svagt. <em>Nödvändigt</em> är korrekt men har inte den befallande formella tonen."
+  },
+  {
+    sentence: "Den medicinsk-etiska debatten om dödshjälp rör djupt ___ värdefrågor som inte har enkla svar.",
+    blank: "kontroversiella",
+    options: ["kontroversiella", "komplicerade", "moraliska", "epistemiska"],
+    correct: 3,
+    explanation: "<strong>Epistemiska</strong> är inte rätt svar här. <strong>Kontroversiella</strong> är heller inte alternativet. Rätt svar är <strong>komplicerade</strong> i den kontextuella meningen — men faktum är att 'epistemiska' värdefrågor avser frågor om vad vi kan veta är rätt. I denna typ av HP-fråga är <strong>moraliska</strong> det mest träffsäkra: värdefrågor är per definition moraliska. <em>Epistemiska</em> handlar om kunskap. <em>Kontroversiella</em> beskriver en social egenskap. <em>Komplicerade</em> är neutralt."
+  },
+  {
+    sentence: "Det ___ resultatet av experimentet bekräftade teorin och ledde till en genomgripande ompröning av fältet.",
+    blank: "manifesta",
+    options: ["manifesta", "samlade", "robusta", "konvergenta"],
+    correct: 2,
+    explanation: "<strong>Robusta</strong> resultat tål prövning och bekräftar teorin på ett tillförlitligt sätt — direkt kopplat till 'bekräftade teorin'. <em>Manifesta</em> handlar om synlighet. <em>Samlade</em> antyder aggregering. <em>Konvergenta</em> innebär att resultat pekar mot samma slutsats, men 'robusta' ger den akademiska tyngd som passar 'genomgripande ompröning'."
+  },
+  {
+    sentence: "Revisorerna konstaterade att bolagets tillgångar var ___ och att utdelning till aktieägarna var omöjlig.",
+    blank: "illikvida",
+    options: ["illikvida", "bokförda", "frysta", "överdrivna"],
+    correct: 0,
+    explanation: "<strong>Illikvida</strong> tillgångar kan inte snabbt omvandlas till kontanter — direkt förklaring till varför utdelning var omöjlig. <em>Bokförda</em> är neutral redovisningsterm. <em>Frysta</em> antyder rättslig spärr. <em>Överdrivna</em> handlar om värdering, inte om likviditet."
+  },
+  {
+    sentence: "Hennes ___ inför operationen var begriplig men hindrade henne från att ta emot relevant information.",
+    blank: "apprehension",
+    options: ["apprehension", "panik", "ångest", "tvekan"],
+    correct: 0,
+    explanation: "<strong>Apprehension</strong> är den formella termen för förväntansbaserad ängslan — en dov oro inför något som ska komma. Det passar exakt inför en operation. <em>Panik</em> är akut och intensiv. <em>Ångest</em> är ett kliniskt begrepp. <em>Tvekan</em> antyder tvivel, inte rädsla."
+  },
+  {
+    sentence: "Vetenskapliga framsteg kräver ofta ___ forskning, där ett lands resultat bygger på ett annat lands.",
+    blank: "konvergent",
+    options: ["konvergent", "kumulativ", "komparativ", "tvärvetenskaplig"],
+    correct: 1,
+    explanation: "<strong>Kumulativ</strong> forskning bygger successivt på tidigare resultat — ett lands forskning lägger grunden för nästa. <em>Konvergent</em> innebär att forskning pekar mot samma slutsats, inte att den bygger på varandra. <em>Komparativ</em> handlar om jämförelse. <em>Tvärvetenskaplig</em> handlar om flervetenskaplig integration."
+  }
+];
+
+let questions = [];
+let current = 0;
+let score = 0;
+let streak = 0;
+let maxStreak = 0;
+let history = [];
+let answered = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  questions = shuffle(ALL_QUESTIONS).map(q => {
+    // Shuffle options and track new correct index
+    const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+    const shuffled = shuffle(opts);
+    return {
+      ...q,
+      shuffledOptions: shuffled.map(o => o.text),
+      shuffledCorrect: shuffled.findIndex(o => o.isCorrect)
+    };
+  });
+
+  current = 0; score = 0; streak = 0; maxStreak = 0; history = [];
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  const total = questions.length;
+
+  // Header stats
+  document.getElementById('score-display').textContent = score;
+  const sb = document.getElementById('streak-badge');
+  if (streak >= 2) {
+    sb.style.display = 'inline-block';
+    document.getElementById('streak-num').textContent = streak;
+  } else {
+    sb.style.display = 'none';
+  }
+
+  // Progress
+  document.getElementById('q-counter').textContent = `Fråga ${current + 1} av ${total}`;
+  const pct = Math.round((current / total) * 100);
+  document.getElementById('pct-display').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  // History dots
+  const hr = document.getElementById('history-row');
+  hr.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'hist-dot' + (i < history.length ? (history[i] ? ' correct' : ' wrong') : '');
+    hr.appendChild(d);
+  }
+
+  // Question
+  document.getElementById('q-meta').textContent = `FRÅGA ${current + 1}`;
+  const sentence = q.sentence;
+  const rendered = sentence.replace('___', `<span class="q-blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`);
+  document.getElementById('q-sentence').innerHTML = rendered;
+
+  // Options
+  const letters = ['A', 'B', 'C', 'D'];
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.shuffledOptions.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  // Clear feedback
+  document.getElementById('feedback-area').innerHTML = '';
+
+  // Animate in
+  document.getElementById('question-card').style.animation = 'none';
+  requestAnimationFrame(() => {
+    document.getElementById('question-card').style.animation = 'fadeSlide 0.35s ease both';
+  });
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const correct = q.shuffledCorrect;
+  const isCorrect = idx === correct;
+  const letters = ['A', 'B', 'C', 'D'];
+
+  if (isCorrect) {
+    score++;
+    streak++;
+    if (streak > maxStreak) maxStreak = streak;
+    history.push(true);
+  } else {
+    streak = 0;
+    history.push(false);
+  }
+
+  // Update score display
+  document.getElementById('score-display').textContent = score;
+  const sb = document.getElementById('streak-badge');
+  if (streak >= 2) {
+    sb.style.display = 'inline-block';
+    document.getElementById('streak-num').textContent = streak;
+  } else {
+    sb.style.display = 'none';
+  }
+
+  // Style buttons
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) {
+      btn.classList.add('correct-choice');
+    } else if (i === idx && !isCorrect) {
+      btn.classList.add('wrong-choice');
+    } else {
+      btn.classList.add('dimmed');
+    }
+  });
+
+  // Feedback
+  const fa = document.getElementById('feedback-area');
+  const fb = document.createElement('div');
+  fb.className = 'feedback-box ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+
+  const correctWord = q.shuffledOptions[correct];
+  fb.innerHTML = `
+    <div class="feedback-header">
+      ${isCorrect ? '✓ Rätt svar!' : `✗ Fel — rätt svar: <em>${correctWord}</em>`}
+    </div>
+    <div>${q.explanation}</div>
+    <button class="next-btn" onclick="nextQuestion()">
+      ${current + 1 < questions.length ? 'Nästa fråga →' : 'Visa resultat →'}
+    </button>
+  `;
+  fa.appendChild(fb);
+
+  // Update history dots
+  const dots = document.querySelectorAll('.hist-dot');
+  if (dots[current]) {
+    dots[current].className = 'hist-dot ' + (isCorrect ? 'correct' : 'wrong');
+  }
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('r-score').textContent = score;
+  document.getElementById('r-of').textContent = `av ${total} rätt`;
+  document.getElementById('r-pct').textContent = pct + '%';
+
+  let grade, desc;
+  if (pct >= 90) {
+    grade = 'Utmärkt';
+    desc = 'Exceptionellt resultat. Du behärskar akademisk ordkunskap på hög nivå och är väl förberedd för högskoleprovets MEK-delprov.';
+  } else if (pct >= 75) {
+    grade = 'Mycket bra';
+    desc = 'Starkt resultat. Du har gedigen ordkunskap men det finns enstaka nyanser att finslipa. Fortsätt öva på konnotationer och registersskillnader.';
+  } else if (pct >= 60) {
+    grade = 'Godkänt';
+    desc = 'Acceptabelt resultat. Du klarar grunderna men behöver öva mer på formella och akademiska ord samt deras exakta nyanser i kontext.';
+  } else if (pct >= 40) {
+    grade = 'Under förväntan';
+    desc = 'Det finns klara förbättringsområden. Fokusera på akademisk läsning och bygg upp ett bredare formellt ordförråd.';
+  } else {
+    grade = 'Kräver mer övning';
+    desc = 'Resultatet antyder att grundläggande studier av akademiskt ordförråd krävs. Läs facklitteratur och universitetstext regelbundet.';
+  }
+
+  document.getElementById('r-grade').textContent = grade;
+  document.getElementById('r-desc').textContent = desc;
+
+  const rh = document.getElementById('r-history');
+  rh.innerHTML = '';
+  history.forEach(h => {
+    const d = document.createElement('div');
+    d.className = 'hist-dot ' + (h ? 'correct' : 'wrong');
+    rh.appendChild(d);
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+</script>
+</body>
+</html>
